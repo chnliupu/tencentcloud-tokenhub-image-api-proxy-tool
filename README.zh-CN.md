@@ -40,6 +40,7 @@ Tool 仅依赖 OpenWebUI 自带的 `pydantic`。
 - [测试](#测试)
 - [常见问题](#常见问题)
 - [安全说明](#安全说明)
+- [许可证](#许可证)
 
 ---
 
@@ -77,6 +78,7 @@ tencentcloud-tokenhub-image-api-proxy-tool/
 ├── test_openwebui_tokenhub_wand_tool.py  # Tool 的单元/集成测试
 ├── tokenhub_wand_openai_proxy.py         # OpenAI 兼容 HTTP 代理
 ├── test_tokenhub_wand_openai_proxy.py    # 代理的单元/端到端测试
+├── LICENSE                               # MIT 许可证
 ├── README.md                             # 英文文档
 └── README.zh-CN.md                       # 中文文档（本文件）
 ```
@@ -474,3 +476,14 @@ OK
 - Tool 以 OpenWebUI 服务端权限运行；仅在解析对话中出现的 `/api/v1/files/<id>/content`
   引用时读取本地文件。
 - 建议使用环境变量或密钥管理服务，而不是命令行参数（进程参数可能通过 `ps` 泄露）。
+
+---
+
+## 许可证
+
+本项目基于 [MIT License](LICENSE) 发布。
+
+Copyright (c) 2026 chnliupu
+
+允许商业使用、修改与再分发，条件是在软件的所有副本或主要部分中保留上述版权声明与
+本许可声明。

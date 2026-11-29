@@ -41,6 +41,7 @@ and the Tool only needs `pydantic`, which ships with OpenWebUI.
 - [Tests](#tests)
 - [Troubleshooting](#troubleshooting)
 - [Security notes](#security-notes)
+- [License](#license)
 
 ---
 
@@ -85,6 +86,7 @@ tencentcloud-tokenhub-image-api-proxy-tool/
 ├── test_openwebui_tokenhub_wand_tool.py  # unit/integration tests for the Tool
 ├── tokenhub_wand_openai_proxy.py         # OpenAI-compatible HTTP proxy
 ├── test_tokenhub_wand_openai_proxy.py    # unit/end-to-end tests for the proxy
+├── LICENSE                               # MIT License
 ├── README.md                             # English documentation (this file)
 └── README.zh-CN.md                       # Chinese documentation
 ```
@@ -498,3 +500,15 @@ Coverage highlights:
   the conversation.
 - Prefer environment variables or a secrets manager over command-line keys,
   since process arguments can leak through `ps`.
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).
+
+Copyright (c) 2026 chnliupu
+
+Commercial use, modification and redistribution are permitted provided that the
+copyright notice and this permission notice are retained in all copies or
+substantial portions of the software.
