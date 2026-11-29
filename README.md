@@ -5,8 +5,8 @@ models (Hy-Image, Seedream, MiniMax, WAND-Vega) through familiar interfaces:
 
 | File | What it is | Who it is for |
 | --- | --- | --- |
-| [`tokenhub_wand_openai_proxy.py`](tokenhub_wand_openai_proxy.py) | A zero-dependency HTTP server that speaks the **OpenAI Images API** (`/v1/images/generations`, `/v1/images/edits`, `/v1/models`) and translates each request into the matching TokenHub WAND protocol. | Any application that already supports an OpenAI-compatible image endpoint — the OpenAI SDK, OpenWebUI's *OpenAI* image engine, LangChain, n8n, custom scripts… |
-| [`openwebui_tokenhub_wand_tool.py`](openwebui_tokenhub_wand_tool.py) | An **OpenWebUI Tool** (`Tools` class) that lets any chat model call `generate_image` / `edit_image` through TokenHub directly, with Valves, per-user overrides, native function calling and automatic image persistence. | OpenWebUI users who want image generation inside the chat without deploying a proxy. |
+| [`src/tokenhub_wand_openai_proxy.py`](src/tokenhub_wand_openai_proxy.py) | A zero-dependency HTTP server that speaks the **OpenAI Images API** (`/v1/images/generations`, `/v1/images/edits`, `/v1/models`) and translates each request into the matching TokenHub WAND protocol. | Any application that already supports an OpenAI-compatible image endpoint — the OpenAI SDK, OpenWebUI's *OpenAI* image engine, LangChain, n8n, custom scripts… |
+| [`src/openwebui_tokenhub_wand_tool.py`](src/openwebui_tokenhub_wand_tool.py) | An **OpenWebUI Tool** (`Tools` class) that lets any chat model call `generate_image` / `edit_image` through TokenHub directly, with Valves, per-user overrides, native function calling and automatic image persistence. | OpenWebUI users who want image generation inside the chat without deploying a proxy. |
 
 Both files were written against the public TokenHub WAND documentation and are
 intentionally dependency-light: the proxy uses only the Python standard library,
@@ -82,13 +82,16 @@ and the Tool only needs `pydantic`, which ships with OpenWebUI.
 
 ```
 tencentcloud-tokenhub-image-api-proxy-tool/
-├── openwebui_tokenhub_wand_tool.py       # OpenWebUI Tool (paste into Workspace → Tools)
-├── test_openwebui_tokenhub_wand_tool.py  # unit/integration tests for the Tool
-├── tokenhub_wand_openai_proxy.py         # OpenAI-compatible HTTP proxy
-├── test_tokenhub_wand_openai_proxy.py    # unit/end-to-end tests for the proxy
-├── LICENSE                               # MIT License
-├── README.md                             # English documentation (this file)
-└── README.zh-CN.md                       # Chinese documentation
+├── src/
+│   ├── openwebui_tokenhub_wand_tool.py       # OpenWebUI Tool (paste into Workspace → Tools)
+│   └── tokenhub_wand_openai_proxy.py         # OpenAI-compatible HTTP proxy
+├── test/
+│   ├── __init__.py                           # enables unittest discovery from repo root
+│   ├── test_openwebui_tokenhub_wand_tool.py  # unit/integration tests for the Tool
+│   └── test_tokenhub_wand_openai_proxy.py    # unit/end-to-end tests for the proxy
+├── LICENSE                                   # MIT License
+├── README.md                                 # English documentation (this file)
+└── README.zh-CN.md                           # Chinese documentation
 ```
 
 ---
@@ -99,7 +102,7 @@ tencentcloud-tokenhub-image-api-proxy-tool/
  OpenAI SDK / OpenWebUI / any client
               │  /v1/images/generations · /v1/images/edits
               ▼
-  tokenhub_wand_openai_proxy.py          (stdlib ThreadingHTTPServer)
+  src/tokenhub_wand_openai_proxy.py      (stdlib ThreadingHTTPServer)
               │  model name → protocol adapter
               ▼
   Tencent Cloud TokenHub WAND APIs
@@ -113,14 +116,14 @@ tencentcloud-tokenhub-image-api-proxy-tool/
 ```bash
 export TOKENHUB_API_KEY="sk-your-tokenhub-key"
 
-python3 tokenhub_wand_openai_proxy.py
+python3 src/tokenhub_wand_openai_proxy.py
 # → TokenHub WAND -> OpenAI proxy listening on http://127.0.0.1:8787
 ```
 
 Useful flags:
 
 ```bash
-python3 tokenhub_wand_openai_proxy.py \
+python3 src/tokenhub_wand_openai_proxy.py \
   --host 127.0.0.1 \
   --port 8787 \
   --upstream https://tokenhub-intl.tencentcloudmaas.com \
@@ -131,7 +134,7 @@ python3 tokenhub_wand_openai_proxy.py \
   --log-level INFO
 ```
 
-`python3 tokenhub_wand_openai_proxy.py --help` prints the full option list.
+`python3 src/tokenhub_wand_openai_proxy.py --help` prints the full option list.
 
 ### Configuration
 
@@ -304,7 +307,7 @@ All failures use the OpenAI error envelope:
  OpenWebUI chat (Native Function Calling)
               │  generate_image(prompt, …) · edit_image(prompt, …)
               ▼
- openwebui_tokenhub_wand_tool.py  (Tools + Valves)
+ src/openwebui_tokenhub_wand_tool.py  (Tools + Valves)
               │  WAND protocol calls (urllib, no extra deps)
               ▼
  Tencent Cloud TokenHub WAND APIs
@@ -319,7 +322,7 @@ All failures use the OpenAI error envelope:
 
 1. Open **Workspace → Tools → +** (new tool) in OpenWebUI.
 2. Paste the entire contents of
-   [`openwebui_tokenhub_wand_tool.py`](openwebui_tokenhub_wand_tool.py) and save.
+   [`src/openwebui_tokenhub_wand_tool.py`](src/openwebui_tokenhub_wand_tool.py) and save.
 3. Open the tool's **Valves** and set at least:
    - `TENCENT_API_KEY` — your TokenHub key;
    - `TENCENT_BASE_URL` — `https://tokenhub-intl.tencentcloudmaas.com` or
@@ -454,7 +457,7 @@ servers — no network access and no credentials required.
 
 ```bash
 cd tencentcloud-tokenhub-image-api-proxy-tool
-python3 -m unittest discover -v
+python3 -m unittest discover -s test -v
 ```
 
 Expected result:

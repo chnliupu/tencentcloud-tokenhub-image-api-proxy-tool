@@ -5,8 +5,8 @@
 
 | 文件 | 说明 | 适用场景 |
 | --- | --- | --- |
-| [`tokenhub_wand_openai_proxy.py`](tokenhub_wand_openai_proxy.py) | 零依赖的 HTTP 服务，对外提供 **OpenAI Images API**（`/v1/images/generations`、`/v1/images/edits`、`/v1/models`），内部把请求翻译成对应的 TokenHub WAND 协议。 | 任何已经支持 OpenAI 兼容图片接口的应用：OpenAI SDK、OpenWebUI 的 *OpenAI* 图片引擎、LangChain、n8n、自写脚本等。 |
-| [`openwebui_tokenhub_wand_tool.py`](openwebui_tokenhub_wand_tool.py) | **OpenWebUI Tool**（`Tools` 类），让任意聊天模型通过 Native Function Calling 直接调用 `generate_image` / `edit_image`，支持 Valves、用户级覆盖和图片自动持久化。 | 不想额外部署代理、希望直接在 OpenWebUI 聊天中生成图片的用户。 |
+| [`src/tokenhub_wand_openai_proxy.py`](src/tokenhub_wand_openai_proxy.py) | 零依赖的 HTTP 服务，对外提供 **OpenAI Images API**（`/v1/images/generations`、`/v1/images/edits`、`/v1/models`），内部把请求翻译成对应的 TokenHub WAND 协议。 | 任何已经支持 OpenAI 兼容图片接口的应用：OpenAI SDK、OpenWebUI 的 *OpenAI* 图片引擎、LangChain、n8n、自写脚本等。 |
+| [`src/openwebui_tokenhub_wand_tool.py`](src/openwebui_tokenhub_wand_tool.py) | **OpenWebUI Tool**（`Tools` 类），让任意聊天模型通过 Native Function Calling 直接调用 `generate_image` / `edit_image`，支持 Valves、用户级覆盖和图片自动持久化。 | 不想额外部署代理、希望直接在 OpenWebUI 聊天中生成图片的用户。 |
 
 两个文件均按 TokenHub WAND 公开文档实现，并且刻意保持轻量：代理只使用 Python 标准库，
 Tool 仅依赖 OpenWebUI 自带的 `pydantic`。
@@ -74,13 +74,16 @@ Tool 仅依赖 OpenWebUI 自带的 `pydantic`。
 
 ```
 tencentcloud-tokenhub-image-api-proxy-tool/
-├── openwebui_tokenhub_wand_tool.py       # OpenWebUI Tool（粘贴到 工作空间 → 工具）
-├── test_openwebui_tokenhub_wand_tool.py  # Tool 的单元/集成测试
-├── tokenhub_wand_openai_proxy.py         # OpenAI 兼容 HTTP 代理
-├── test_tokenhub_wand_openai_proxy.py    # 代理的单元/端到端测试
-├── LICENSE                               # MIT 许可证
-├── README.md                             # 英文文档
-└── README.zh-CN.md                       # 中文文档（本文件）
+├── src/
+│   ├── openwebui_tokenhub_wand_tool.py       # OpenWebUI Tool（粘贴到 工作空间 → 工具）
+│   └── tokenhub_wand_openai_proxy.py         # OpenAI 兼容 HTTP 代理
+├── test/
+│   ├── __init__.py                           # 支持在仓库根目录直接执行 unittest discover
+│   ├── test_openwebui_tokenhub_wand_tool.py  # Tool 的单元/集成测试
+│   └── test_tokenhub_wand_openai_proxy.py    # 代理的单元/端到端测试
+├── LICENSE                                   # MIT 许可证
+├── README.md                                 # 英文文档
+└── README.zh-CN.md                           # 中文文档（本文件）
 ```
 
 ---
@@ -91,7 +94,7 @@ tencentcloud-tokenhub-image-api-proxy-tool/
  OpenAI SDK / OpenWebUI / 任意客户端
               │  /v1/images/generations · /v1/images/edits
               ▼
-  tokenhub_wand_openai_proxy.py          （标准库 ThreadingHTTPServer）
+  src/tokenhub_wand_openai_proxy.py      （标准库 ThreadingHTTPServer）
               │  模型名 → 协议适配器
               ▼
   腾讯云 TokenHub WAND API
@@ -105,14 +108,14 @@ tencentcloud-tokenhub-image-api-proxy-tool/
 ```bash
 export TOKENHUB_API_KEY="sk-your-tokenhub-key"
 
-python3 tokenhub_wand_openai_proxy.py
+python3 src/tokenhub_wand_openai_proxy.py
 # → TokenHub WAND -> OpenAI proxy listening on http://127.0.0.1:8787
 ```
 
 常用参数：
 
 ```bash
-python3 tokenhub_wand_openai_proxy.py \
+python3 src/tokenhub_wand_openai_proxy.py \
   --host 127.0.0.1 \
   --port 8787 \
   --upstream https://tokenhub-intl.tencentcloudmaas.com \
@@ -123,7 +126,7 @@ python3 tokenhub_wand_openai_proxy.py \
   --log-level INFO
 ```
 
-完整的参数列表可通过 `python3 tokenhub_wand_openai_proxy.py --help` 查看。
+完整的参数列表可通过 `python3 src/tokenhub_wand_openai_proxy.py --help` 查看。
 
 ### 配置项
 
@@ -291,7 +294,7 @@ print(result.data[0].url)
  OpenWebUI 聊天（Native Function Calling）
               │  generate_image(prompt, …) · edit_image(prompt, …)
               ▼
- openwebui_tokenhub_wand_tool.py  （Tools + Valves）
+ src/openwebui_tokenhub_wand_tool.py  （Tools + Valves）
               │  直接调用 WAND 协议（urllib，无额外依赖）
               ▼
  腾讯云 TokenHub WAND API
@@ -305,7 +308,7 @@ print(result.data[0].url)
 ### 安装步骤
 
 1. 打开 OpenWebUI 的 **工作空间 → 工具 → +**（新建工具）。
-2. 粘贴 [`openwebui_tokenhub_wand_tool.py`](openwebui_tokenhub_wand_tool.py)
+2. 粘贴 [`src/openwebui_tokenhub_wand_tool.py`](src/openwebui_tokenhub_wand_tool.py)
    的全部内容并保存。
 3. 打开该工具的 **Valves**，至少配置：
    - `TENCENT_API_KEY`：TokenHub API Key；
@@ -434,7 +437,7 @@ Tool 不需要额外启动服务，直接在 OpenWebUI 进程内运行。
 
 ```bash
 cd tencentcloud-tokenhub-image-api-proxy-tool
-python3 -m unittest discover -v
+python3 -m unittest discover -s test -v
 ```
 
 预期输出：

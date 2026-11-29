@@ -7,6 +7,7 @@ import base64
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
+from pathlib import Path
 import re
 import sys
 import tempfile
@@ -42,6 +43,10 @@ if "pydantic" not in sys.modules:
         pydantic_shim.BaseModel = _BaseModel  # type: ignore[attr-defined]
         pydantic_shim.Field = _field  # type: ignore[attr-defined]
         sys.modules["pydantic"] = pydantic_shim
+
+SRC_DIR = Path(__file__).resolve().parent.parent / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
 
 import openwebui_tokenhub_wand_tool as tool_mod
 

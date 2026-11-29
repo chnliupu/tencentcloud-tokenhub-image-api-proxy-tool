@@ -5,10 +5,16 @@ from __future__ import annotations
 import base64
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+from pathlib import Path
+import sys
 import threading
 import unittest
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
+
+SRC_DIR = Path(__file__).resolve().parent.parent / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
 
 import tokenhub_wand_openai_proxy as proxy
 
